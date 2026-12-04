@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard | AI Placement Portal</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; margin: 0; background: #f0f4f8; color: #1e293b; }
+        .navbar { background: #1e3c72; color: white; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; }
+        .navbar button { background: #ff4d4d; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: bold; }
+        .container { max-width: 1050px; margin: 25px auto; padding: 0 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+        .full-width { grid-column: span 2; }
+        h3 { margin-top: 0; color: #1e3c72; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; }
+        textarea { width: 97%; height: 70px; padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1; font-family: inherit; }
+        .btn { background: #2a5298; color: white; border: none; padding: 10px 18px; border-radius: 8px; cursor: pointer; font-weight: bold; margin-top: 10px; }
+        .badge { display: inline-block; background: #e0f2fe; color: #0369a1; padding: 4px 10px; border-radius: 20px; margin: 3px; font-size: 13px; font-weight: 600; }
+        .missing { background: #fee2e2; color: #b91c1c; }
+        .score-box { font-size: 30px; font-weight: bold; color: #059669; }
+        .question { margin-bottom: 12px; padding: 10px; background: #f8fafc; border-radius: 8px; }
+        .qa-item { margin-bottom: 10px; padding: 10px; background: #f1f5f9; border-left: 4px solid #1e3c72; border-radius: 4px; font-size: 14px; }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h2>AI Smart Placement & Career Portal</h2>
+        <div>
+            <span id="navUser" style="margin-right: 15px; font-weight: bold;"></span>
+            <button onclick="logout()">Logout</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="card">
+            <h3>Student Profile</h3>
+            <p><strong>Name:</strong> <span id="pName"></span></p>
+            <p><strong>Branch:</strong> <span id="pBranch"></span></p>
+            <p><strong>Email:</strong> <span id="pEmail"></span></p>
+            <p><strong>Skills:</strong> <span id="pSkills"></span></p>
+            <p><strong>Saved Quiz Score:</strong> <span id="pQuizScore" style="font-weight:bold; color:#059669;"></span></p>
+        </div>
+
+        <div class="card">
+            <h3>AI Placement Readiness Score</h3>
+            <div class="score-box" id="readinessScore">0%</div>
+            <p id="scoreFeedback" style="color: #475569; margin-top: 8px;"></p>
+            <div id="roadmapBox" style="margin-top: 10px; font-size: 14px; background: #ecfdf5; padding: 10px; border-radius: 8px; color: #065f46;"></div>
+        </div>
+
+        <div class="card full-width">
+            <h3>AI Resume & Skill Gap Analyzer</h3>
+            <textarea id="resumeInput" placeholder="Paste your resume text or technical skills here..."></textarea><br>
+            <button class="btn" onclick="analyzeResume()">Analyze Resume with AI</button>
+            <div id="analysisResult" style="margin-top: 15px; display: none;">
+                <p><strong>Detected Skills:</strong> <span id="detectedSkills"></span></p>
+                <p><strong>Skill Gap (Learn Next):</strong> <span id="missingSkills"></span></p>
+                <p><strong>Best Job Roles:</strong> <span id="jobRoles" style="font-weight: bold; color: #1e3c72;"></span></p>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Java & Aptitude Placement Quiz</h3>
+            <div class="question">
+                <p><strong>1. Keyword used to inherit a class in Java?</strong></p>
+                <label><input type="radio" name="q1" value="1"> extends</label>
+                <label><input type="radio" name="q1" value="0"> implements</label>
+            </div>
+            <div class="question">
+                <p><strong>2. SQL command to fetch data from database?</strong></p>
+                <label><input type="radio" name="q2" value="1"> SELECT</label>
+                <label><input type="radio" name="q2" value="0"> UPDATE</label>
+            </div>
+            <div class="question">
+                <p><strong>3. Default port of Spring Boot server?</strong></p>
+                <label><input type="radio" name="q3" value="1"> 8080</label>
+                <label><input type="radio" name="q3" value="0"> 3306</label>
+            </div>
+            <button class="btn" onclick="submitQuiz()">Submit Test & Save Score</button>
+            <p id="quizMsg" style="font-weight: bold; color: #059669; margin-top: 8px;"></p>
+        </div>
+
+        <div class="card">
+            <h3>Top IT Interview Q&A</h3>
+            <div class="qa-item"><strong>Q1: What is Spring Boot?</strong><br>A Java framework that simplifies backend API development with auto-configuration and embedded Tomcat.</div>
+            <div class="qa-item"><strong>Q2: Primary Key vs Unique Key?</strong><br>Primary Key uniquely identifies records and cannot be NULL; Unique Key allows one NULL value.</div>
+            <div class="qa-item"><strong>Q3: What is REST API?</strong><br>An API using HTTP methods (GET, POST, PUT, DELETE) to exchange JSON data.</div>
+        </div>
+    </div>
+
+    <script>
+        let student = JSON.parse(localStorage.getItem("student"));
+        if (!student) { window.location.href = "/index.html"; }
+        else { loadProfile(); analyzeResume(); }
+
+        function loadProfile() {
+            document.getElementById("navUser").innerText = "Welcome, " + student.fullName;
+            document.getElementById("pName").innerText = student.fullName;
+            document.getElementById("pBranch").innerText = student.branch;
+            document.getElementById("pEmail").innerText = student.email;
+            document.getElementById("pSkills").innerText = student.skills;
+            document.getElementById("pQuizScore").innerText = (student.quizScore || 0) + " / 3";
+            document.getElementById("resumeInput").value = student.skills || "";
+        }
+
+        function analyzeResume() {
+            const text = document.getElementById("resumeInput").value.toLowerCase();
+            const skillsList = ["java", "spring boot", "sql", "mysql", "html", "css", "javascript", "git", "python", "data structures", "rest api"];
+            let found = [], missing = [];
+            skillsList.forEach(s => text.includes(s) ? found.push(s.toUpperCase()) : missing.push(s.toUpperCase()));
+
+            const score = Math.min(100, Math.round((found.length / skillsList.length) * 85) + ((student.quizScore || 0) * 5));
+            document.getElementById("readinessScore").innerText = score + "% Ready";
+            document.getElementById("scoreFeedback").innerText = score >= 70 ? "Strong profile for technical interviews!" : "Complete the quiz and learn missing skills to boost your score.";
+            document.getElementById("roadmapBox").innerHTML = missing.length ? "<strong>Learning Roadmap:</strong> Focus next on <b>" + missing.slice(0, 3).join(", ") + "</b>." : "<strong>Learning Roadmap:</strong> You cover all core full-stack skills!";
+            document.getElementById("detectedSkills").innerHTML = found.length ? found.map(s => `<span class="badge">${s}</span>`).join("") : "None";
+            document.getElementById("missingSkills").innerHTML = missing.slice(0, 5).map(s => `<span class="badge missing">${s}</span>`).join("");
+
+            let roles = [];
+            if (text.includes("java") || text.includes("spring")) roles.push("Java Backend Developer");
+            if (text.includes("html") || text.includes("javascript")) roles.push("Full Stack Developer");
+            if (text.includes("sql") || text.includes("mysql")) roles.push("Software & Database Engineer");
+            document.getElementById("jobRoles").innerText = roles.length ? roles.join(" | ") : "Software Engineer Trainee";
+            document.getElementById("analysisResult").style.display = "block";
+        }
+
+        async function submitQuiz() {
+            let score = 0;
+            ["q1", "q2", "q3"].forEach(q => {
+                const sel = document.querySelector(`input[name="${q}"]:checked`);
+                if (sel) score += parseInt(sel.value);
+            });
+            const res = await fetch("/api/students/update-score", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email: student.email, score: score })
+            });
+            const data = await res.json();
+            if (res.ok) {
+                student = data.student;
+                localStorage.setItem("student", JSON.stringify(student));
+                loadProfile(); analyzeResume();
+                document.getElementById("quizMsg").innerText = `Scored ${score}/3! Saved to MySQL.`;
+            }
+        }
+
+        function logout() { localStorage.removeItem("student"); window.location.href = "/index.html"; }
+    </script>
+</body>
+</html>

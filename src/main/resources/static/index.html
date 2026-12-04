@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Smart Placement Portal</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; margin: 0; background: linear-gradient(135deg, #1e3c72, #2a5298); color: white; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .card { background: rgba(255, 255, 255, 0.14); padding: 30px 40px; border-radius: 16px; backdrop-filter: blur(10px); box-shadow: 0 8px 32px rgba(0,0,0,0.3); width: 380px; text-align: center; }
+        h2 { margin-bottom: 15px; }
+        input { width: 92%; padding: 10px; margin: 8px 0; border: none; border-radius: 8px; font-size: 14px; }
+        button { width: 98%; padding: 12px; margin-top: 12px; border: none; border-radius: 8px; font-weight: bold; font-size: 15px; background: #00d2ff; color: #002244; cursor: pointer; }
+        button:hover { background: #66e3ff; }
+        .toggle { margin-top: 15px; font-size: 14px; cursor: pointer; text-decoration: underline; color: #aef; }
+        #msg { margin-top: 12px; font-weight: bold; color: #ffeb3b; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2 id="formTitle">Student Registration</h2>
+        
+        <div id="registerFields">
+            <input type="text" id="fullName" placeholder="Full Name (e.g., Prachi Patil)">
+            <input type="text" id="branch" placeholder="Branch (e.g., Computer / IT)">
+            <input type="text" id="skills" placeholder="Skills (e.g., Java, SQL, HTML)">
+        </div>
+
+        <input type="email" id="email" placeholder="Email Address">
+        <input type="password" id="password" placeholder="Password">
+
+        <button onclick="submitForm()" id="submitBtn">Register Now</button>
+        <div class="toggle" onclick="toggleMode()" id="toggleText">Already have an account? Login</div>
+        <div id="msg"></div>
+    </div>
+
+    <script>
+        let isLogin = false;
+
+        function toggleMode() {
+            isLogin = !isLogin;
+            document.getElementById("registerFields").style.display = isLogin ? "none" : "block";
+            document.getElementById("formTitle").innerText = isLogin ? "Student Login" : "Student Registration";
+            document.getElementById("submitBtn").innerText = isLogin ? "Login" : "Register Now";
+            document.getElementById("toggleText").innerText = isLogin ? "New user? Create an account" : "Already have an account? Login";
+            document.getElementById("msg").innerText = "";
+        }
+
+        async function submitForm() {
+            const url = isLogin ? "/api/students/login" : "/api/students/register";
+            const payload = isLogin ? {
+                email: document.getElementById("email").value,
+                password: document.getElementById("password").value
+            } : {
+                fullName: document.getElementById("fullName").value,
+                branch: document.getElementById("branch").value,
+                skills: document.getElementById("skills").value,
+                email: document.getElementById("email").value,
+                password: document.getElementById("password").value
+            };
+
+            const res = await fetch(url, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            document.getElementById("msg").innerText = data.message;
+
+            if (res.ok && isLogin) {
+                localStorage.setItem("student", JSON.stringify(data.student));
+                window.location.href = "/dashboard.html";
+            }
+        }
+    </script>
+</body>
+</html>
